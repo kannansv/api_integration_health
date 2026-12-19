@@ -1,0 +1,77 @@
+server:
+  port: ${SERVER_PORT:8081}
+  shutdown: graceful
+
+spring:
+  application:
+    name: api-integration-health
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/integration_health}
+    username: ${DATABASE_USERNAME:integration_health}
+    password: ${DATABASE_PASSWORD:integration_health}
+  flyway:
+    enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWK_SET_URI:http://localhost:8080/realms/api-health/protocol/openid-connect/certs}
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:disabled}
+      chat:
+        options:
+          model: ${OPENAI_MODEL:gpt-4o-mini}
+          temperature: 0.2
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-components: always
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
+  info:
+    build:
+      enabled: true
+
+springdoc:
+  default-produces-media-type: application/json
+  writer-with-default-pretty-printer: true
+  writer-with-order-by-keys: true
+
+app:
+  demo-data:
+    enabled: ${DEMO_DATA_ENABLED:false}
+  ai:
+    enabled: ${AI_ENABLED:false}
+    model: ${OPENAI_MODEL:gpt-4o-mini}
+  evaluation:
+    stale-after: PT30M
+    minimum-sample-count: 5
+    degraded-error-rate: 5.0
+    unhealthy-error-rate: 15.0
+    degraded-p95-latency-ms: 1500
+    overrides:
+      Payroll.employee_upsert:
+        degraded-error-rate: 25.0
+        unhealthy-error-rate: 30.0
+  projection:
+    delay: PT0.5S
+
+logging:
+  structured:
+    format:
+      console: logstash

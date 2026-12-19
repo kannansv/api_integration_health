@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: integration_health
+      POSTGRES_USER: integration_health
+      POSTGRES_PASSWORD: integration_health
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U integration_health -d integration_health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - integration-health-data:/var/lib/postgresql
+
+volumes:
+  integration-health-data:
