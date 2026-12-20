@@ -10,6 +10,7 @@ import pl.piomin.services.apiintegrationhealth.integration.domain.IntegrationHea
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -60,7 +61,7 @@ public class EventStore {
                         .param("eventType", eventTypes.name(event))
                         .param("payload", eventTypes.serialize(event))
                         .param("metadata", eventTypes.serialize(metadata))
-                        .param("occurredAt", Instant.now())
+                        .param("occurredAt", Timestamp.from(Instant.now()))
                         .update();
             }
         } catch (DuplicateKeyException exception) {

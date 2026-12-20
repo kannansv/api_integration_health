@@ -4,12 +4,12 @@ Spring Boot 4.2 / Java 21 API for the React dashboard in `../frontend`. The back
 
 ## Run Locally
 
-Prerequisites: JDK 21, Maven 3.9+, and Docker Compose.
+Prerequisites: JDK 21 and Docker Compose.
 
 ```powershell
 docker compose up -d
 $env:DEMO_DATA_ENABLED = "true"
-mvn spring-boot:run
+.\gradlew.bat bootRun
 ```
 
 The demo initializer seeds healthy, degraded, unhealthy, and low-sample unknown integrations by submitting normal validated request events. Leave `DEMO_DATA_ENABLED` unset outside local testing.
@@ -76,8 +76,8 @@ When AI is enabled, set `AI_ENABLED=true` and `OPENAI_API_KEY` in the environmen
 ## Tests
 
 ```powershell
-mvn test
-mvn verify
+.\gradlew.bat test
+.\gradlew.bat build
 ```
 
 Unit tests cover threshold decisions and alert lifecycle. Integration tests with PostgreSQL/Testcontainers should be added before production rollout.

@@ -36,7 +36,7 @@ public class IntegrationQueryHandler {
         String normalizedStatus = status == null || status.isBlank() ? null : HealthStatus.fromValue(status).value();
         String countSql = """
                 SELECT COUNT(*) FROM query.integration_view
-                                WHERE window = :window
+                                WHERE "window" = :window
                                     AND (CAST(:status AS text) IS NULL OR status = :status)
                   AND (CAST(:provider AS text) IS NULL OR provider = :provider)
                   AND (:tenantScope = '*' OR tenant = ANY(string_to_array(:tenantScope, ',')))
@@ -52,13 +52,13 @@ public class IntegrationQueryHandler {
                 .single();
 
         List<IntegrationResponse> results = jdbc.sql("""
-                        SELECT id, window, version, tenant, provider, operation, status, reason, reason_codes::text AS reason_codes,
+                        SELECT id, "window", version, tenant, provider, operation, status, reason, reason_codes::text AS reason_codes,
                                error_rate, request_volume, p95_latency, last_success, last_event, telemetry_received,
                                trend::text AS trend, ai_summary, ai_likely_causes::text AS ai_likely_causes,
                                ai_suggested_checks::text AS ai_suggested_checks, ai_generated_at, ai_model,
                                ai_evidence_references::text AS ai_evidence_references, last_feedback, active_alert
                         FROM query.integration_view
-                                                WHERE window = :window
+                                                WHERE "window" = :window
                                                     AND (CAST(:status AS text) IS NULL OR status = :status)
                           AND (CAST(:provider AS text) IS NULL OR provider = :provider)
                           AND (:tenantScope = '*' OR tenant = ANY(string_to_array(:tenantScope, ',')))
@@ -77,17 +77,17 @@ public class IntegrationQueryHandler {
                 .query((resultSet, rowNumber) -> response(resultSet, editor))
                 .list();
         long pages = total == 0 ? 0 : (total + size - 1) / size;
-        return new PagedModel<>(results, new PagedModel.PageMetadata(size, page, total, pages));
+        return PagedModel.of(results, new PagedModel.PageMetadata(size, page, total, pages));
     }
 
     public IntegrationResponse get(String integrationId, String window, String tenantScope, boolean editor) {
         return jdbc.sql("""
-                        SELECT id, window, version, tenant, provider, operation, status, reason, reason_codes::text AS reason_codes,
+                        SELECT id, "window", version, tenant, provider, operation, status, reason, reason_codes::text AS reason_codes,
                                error_rate, request_volume, p95_latency, last_success, last_event, telemetry_received,
                                trend::text AS trend, ai_summary, ai_likely_causes::text AS ai_likely_causes,
                                ai_suggested_checks::text AS ai_suggested_checks, ai_generated_at, ai_model,
                                ai_evidence_references::text AS ai_evidence_references, last_feedback, active_alert
-                                                FROM query.integration_view WHERE id = :id AND window = :window
+                                                FROM query.integration_view WHERE id = :id AND "window" = :window
                                                     AND (:tenantScope = '*' OR tenant = ANY(string_to_array(:tenantScope, ',')))
                         """)
                 .param("id", integrationId)
@@ -103,18 +103,18 @@ public class IntegrationQueryHandler {
                 get(integrationId, window, tenantScope, false);
                 long total = jdbc.sql("""
                                                 SELECT COUNT(*) FROM query.health_history h
-                                                JOIN query.integration_view v ON v.id = h.integration_id AND v.window = h.window
-                                                WHERE h.integration_id = :id AND h.window = :window
+                                                JOIN query.integration_view v ON v.id = h.integration_id AND v."window" = h."window"
+                                                WHERE h.integration_id = :id AND h."window" = :window
                                                     AND (:tenantScope = '*' OR v.tenant = ANY(string_to_array(:tenantScope, ',')))
                                                 """)
                                 .param("id", integrationId).param("window", window).param("tenantScope", tenantScope)
                                 .query(Long.class).single();
         List<HealthHistoryResponse> results = jdbc.sql("""
-                SELECT stream_version, window, status, reason, reason_codes::text AS reason_codes, error_rate,
+                SELECT stream_version, "window", status, reason, reason_codes::text AS reason_codes, error_rate,
                                request_volume, p95_latency, last_success, last_event, telemetry_received, occurred_at
                                 FROM query.health_history h JOIN query.integration_view v
-                                        ON v.id = h.integration_id AND v.window = h.window
-                                WHERE h.integration_id = :id AND h.window = :window
+                                        ON v.id = h.integration_id AND v."window" = h."window"
+                                WHERE h.integration_id = :id AND h."window" = :window
                                     AND (:tenantScope = '*' OR v.tenant = ANY(string_to_array(:tenantScope, ',')))
                         ORDER BY global_seq DESC LIMIT :limit OFFSET :offset
                         """)
@@ -126,7 +126,7 @@ public class IntegrationQueryHandler {
                 .query(this::historyRow)
                 .list();
         long pages = total == 0 ? 0 : (total + size - 1) / size;
-        return new PagedModel<>(results, new PagedModel.PageMetadata(size, page, total, pages));
+        return PagedModel.of(results, new PagedModel.PageMetadata(size, page, total, pages));
     }
 
     private IntegrationResponse response(ResultSet resultSet, boolean editor) throws SQLException {

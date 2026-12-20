@@ -58,7 +58,7 @@ CREATE INDEX ix_request_events_tenant_provider ON command.request_events (tenant
 
 CREATE TABLE query.integration_view (
     id VARCHAR(120) NOT NULL,
-    window VARCHAR(8) NOT NULL,
+    "window" VARCHAR(8) NOT NULL,
     stream_id UUID NOT NULL,
     tenant VARCHAR(160) NOT NULL,
     provider VARCHAR(100) NOT NULL,
@@ -84,9 +84,9 @@ CREATE TABLE query.integration_view (
     last_feedback VARCHAR(24),
     active_alert BOOLEAN NOT NULL DEFAULT FALSE,
     alert_severity VARCHAR(16),
-    CONSTRAINT pk_integration_view PRIMARY KEY (id, window),
+    CONSTRAINT pk_integration_view PRIMARY KEY (id, "window"),
     CONSTRAINT ck_integration_view_status CHECK (status IN ('healthy', 'degraded', 'unhealthy', 'unknown')),
-    CONSTRAINT ck_integration_view_window CHECK (window IN ('15m', '1h', '24h', '7d'))
+    CONSTRAINT ck_integration_view_window CHECK ("window" IN ('15m', '1h', '24h', '7d'))
 );
 
 CREATE INDEX ix_integration_view_status_provider ON query.integration_view (status, provider);
@@ -103,7 +103,7 @@ INSERT INTO query.projection_checkpoint (name, position) VALUES ('integration-he
 CREATE TABLE query.health_history (
     global_seq BIGINT NOT NULL,
     integration_id VARCHAR(120) NOT NULL,
-    window VARCHAR(8) NOT NULL,
+    "window" VARCHAR(8) NOT NULL,
     stream_version BIGINT NOT NULL,
     status VARCHAR(16) NOT NULL,
     reason VARCHAR(500) NOT NULL,

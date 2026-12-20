@@ -3,6 +3,7 @@ package pl.piomin.services.apiintegrationhealth.integration.command;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+import java.sql.Timestamp;
 import java.time.Instant;
 
 @Repository
@@ -19,7 +20,7 @@ public class FeedbackCorrectionRepository {
                         VALUES (:integrationId, :submittedAt, :correction)
                         """)
                 .param("integrationId", integrationId)
-                .param("submittedAt", submittedAt)
+                .param("submittedAt", Timestamp.from(submittedAt))
                 .param("correction", correction)
                 .update();
     }

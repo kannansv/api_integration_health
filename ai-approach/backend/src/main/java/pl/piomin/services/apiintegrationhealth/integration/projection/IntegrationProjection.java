@@ -12,6 +12,9 @@ import pl.piomin.services.apiintegrationhealth.integration.domain.ExplanationGen
 import pl.piomin.services.apiintegrationhealth.integration.domain.FeedbackRecorded;
 import pl.piomin.services.apiintegrationhealth.integration.domain.IntegrationEvaluated;
 
+import java.sql.Timestamp;
+import java.time.Instant;
+
 @Component
 public class IntegrationProjection {
     private static final String NAME = "integration-health";
@@ -56,14 +59,14 @@ public class IntegrationProjection {
         var streamId = stored.streamId();
         jdbc.sql("""
                         INSERT INTO query.integration_view
-                            (id, window, stream_id, tenant, provider, operation, status, reason, reason_codes, error_rate,
+                            (id, "window", stream_id, tenant, provider, operation, status, reason, reason_codes, error_rate,
                              request_volume, p95_latency, last_success, last_event, telemetry_received, trend,
                              version, updated_at)
                         VALUES
                             (:id, :window, :streamId, :tenant, :provider, :operation, :status, :reason,
                              CAST(:reasonCodes AS jsonb), :errorRate, :requestVolume, :p95Latency,
                              :lastSuccess, :lastEvent, :telemetryReceived, CAST(:trend AS jsonb), :version, :updatedAt)
-                        ON CONFLICT (id, window) DO UPDATE SET
+                        ON CONFLICT (id, "window") DO UPDATE SET
                             stream_id = EXCLUDED.stream_id, tenant = EXCLUDED.tenant, provider = EXCLUDED.provider,
                             operation = EXCLUDED.operation, status = EXCLUDED.status, reason = EXCLUDED.reason,
                             reason_codes = EXCLUDED.reason_codes, error_rate = EXCLUDED.error_rate,
@@ -85,17 +88,17 @@ public class IntegrationProjection {
                 .param("errorRate", event.errorRate())
                 .param("requestVolume", event.requestVolume())
                 .param("p95Latency", event.p95Latency())
-                .param("lastSuccess", event.lastSuccess())
-                .param("lastEvent", event.lastEvent())
-                .param("telemetryReceived", event.telemetryReceived())
+                .param("lastSuccess", timestamp(event.lastSuccess()))
+                .param("lastEvent", timestamp(event.lastEvent()))
+                .param("telemetryReceived", timestamp(event.telemetryReceived()))
                 .param("trend", json(event.trend()))
                 .param("version", stored.version())
-                .param("updatedAt", stored.occurredAt())
+                .param("updatedAt", Timestamp.from(stored.occurredAt()))
                 .update();
 
         jdbc.sql("""
                         INSERT INTO query.health_history
-                            (global_seq, integration_id, window, stream_version, status, reason, reason_codes, error_rate,
+                            (global_seq, integration_id, "window", stream_version, status, reason, reason_codes, error_rate,
                              request_volume, p95_latency, last_success, last_event, telemetry_received, trend, occurred_at)
                         VALUES (:globalSeq, :id, :window, :version, :status, :reason, CAST(:reasonCodes AS jsonb), :errorRate,
                                 :requestVolume, :p95Latency, :lastSuccess, :lastEvent, :telemetryReceived,
@@ -112,11 +115,11 @@ public class IntegrationProjection {
                 .param("errorRate", event.errorRate())
                 .param("requestVolume", event.requestVolume())
                 .param("p95Latency", event.p95Latency())
-                .param("lastSuccess", event.lastSuccess())
-                .param("lastEvent", event.lastEvent())
-                .param("telemetryReceived", event.telemetryReceived())
+                .param("lastSuccess", timestamp(event.lastSuccess()))
+                .param("lastEvent", timestamp(event.lastEvent()))
+                .param("telemetryReceived", timestamp(event.telemetryReceived()))
                 .param("trend", json(event.trend()))
-                .param("occurredAt", stored.occurredAt())
+                .param("occurredAt", Timestamp.from(stored.occurredAt()))
                 .update();
     }
 
@@ -147,23 +150,27 @@ public class IntegrationProjection {
                             ai_suggested_checks = CAST(:checks AS jsonb),
                             ai_evidence_references = CAST(:evidence AS jsonb),
                             ai_generated_at = :generatedAt, ai_model = :model
-                        WHERE id = :id AND window = '1h'
+                        WHERE id = :id AND "window" = '1h'
                         """)
                 .param("summary", event.summary())
                 .param("causes", json(event.likelyCauses()))
                 .param("checks", json(event.suggestedChecks()))
                 .param("evidence", json(event.evidenceReferences()))
-                .param("generatedAt", event.generatedAt())
+                .param("generatedAt", Timestamp.from(event.generatedAt()))
                 .param("model", event.model())
                 .param("id", event.integrationId())
                 .update();
     }
 
     private void applyFeedback(FeedbackRecorded event) {
-        jdbc.sql("UPDATE query.integration_view SET last_feedback = :feedback WHERE id = :id AND window = '1h'")
+        jdbc.sql("UPDATE query.integration_view SET last_feedback = :feedback WHERE id = :id AND \"window\" = '1h'")
                 .param("feedback", event.feedback())
                 .param("id", event.integrationId())
                 .update();
+    }
+
+    private static Timestamp timestamp(Instant instant) {
+        return instant == null ? null : Timestamp.from(instant);
     }
 
     private String json(Object value) {

@@ -1,8 +1,8 @@
 package pl.piomin.services.apiintegrationhealth.integration.command;
 
 import org.junit.jupiter.api.Test;
+import pl.piomin.services.apiintegrationhealth.config.EvaluationProperties;
 import pl.piomin.services.apiintegrationhealth.integration.domain.HealthStatus;
-import pl.piomin.services.apiintegrationhealth.integration.query.EvaluationProperties;
 
 import java.time.Duration;
 import java.time.Instant;

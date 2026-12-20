@@ -28,7 +28,10 @@ class TenantScopeTest {
 
     @Test
     void healthAdminCanAccessAllTenants() {
-        Jwt jwt = Jwt.withTokenValue("token").header("alg", "none").build();
+        Jwt jwt = Jwt.withTokenValue("token")
+                .header("alg", "none")
+                .claim("tenant_ids", List.of())
+                .build();
         var authentication = new JwtAuthenticationToken(jwt,
                 List.of(new SimpleGrantedAuthority("ROLE_health-admin")));
 

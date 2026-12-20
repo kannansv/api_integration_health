@@ -1,0 +1,59 @@
+{
+  "realm": "api-health",
+  "enabled": true,
+  "displayName": "API Integration Health",
+  "roles": {
+    "realm": [
+      {
+        "name": "health-viewer",
+        "description": "Read integration health and history"
+      },
+      {
+        "name": "health-editor",
+        "description": "Ingest events and manage explanations and feedback"
+      },
+      {
+        "name": "health-admin",
+        "description": "Access all tenants and perform all API operations"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "api-health-client",
+      "name": "API Integration Health local test client",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": true,
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "roles",
+        "profile",
+        "email"
+      ],
+      "protocolMappers": [
+        {
+          "name": "tenant_ids",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "tenant_ids",
+            "claim.name": "tenant_ids",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ]
+}

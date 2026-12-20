@@ -5,6 +5,7 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
 
@@ -31,7 +32,7 @@ public class RequestMetricsRepository {
                 .param("tenant", event.tenant())
                 .param("provider", event.provider())
                 .param("operation", event.operation())
-                .param("timestamp", event.timestamp())
+                .param("timestamp", Timestamp.from(event.timestamp()))
                 .param("httpStatus", event.httpStatus())
                 .param("outcome", event.outcome())
                 .param("errorCategory", event.errorCategory())
