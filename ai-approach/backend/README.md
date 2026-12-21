@@ -27,7 +27,7 @@ The API is an OAuth2 JWT resource server. Configure `JWK_SET_URI` for the identi
 - Viewer/editor access is restricted to exact tenant identifiers in `tenant_ids`; ingestion outside that set returns 403.
 - `health-admin` can access all tenants.
 
-The React starter currently uses local demo data and has no login flow. Before pointing it at this API, configure the UI to acquire a bearer token from the same identity provider. No cross-origin policy is enabled; use the frontend dev proxy or serve UI and API from one origin.
+The React dashboard accepts a bearer token through the `API` button or `VITE_API_TOKEN`. Configure the UI to acquire that token from the same identity provider. Local development uses the Vite proxy; direct browser access is allowed from `http://localhost:5173` and `http://127.0.0.1:5173`.
 
 ## API Contract
 
